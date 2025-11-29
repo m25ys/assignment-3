@@ -9,13 +9,46 @@ function onReady(cb) {
 // Static project catalog used for filtering/sorting
 const PROJECT_DATA = [
 	{
-		id: 'ai-legal',
-		title: 'AI Legal Chatbot',
-		category: 'ai',
-		description: 'LLM-powered assistant with retrieval and guardrails for legal FAQs.',
+		id: 'recipe-marketplace',
+		title: 'Recipe Marketplace (Vite/React + Express/Mongo)',
+		category: 'web',
+		description: 'Role-based user/chef/admin flows with JWT auth, context state, and CRUD for recipes, collections, shopping lists, and moderation.',
 		date: '2025-09-01',
-		image: 'https://images.unsplash.com/photo-1526378722484-bd91ca387e72?q=80&w=800&auto=format&fit=crop',
-		tags: ['LLM', 'RAG', 'TypeScript'],
+		image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop',
+		tags: ['React', 'Express', 'MongoDB', 'JWT'],
+		live: null,
+		code: 'https://github.com/m25ys'
+	},
+	{
+		id: 'air-quality-classifier',
+		title: 'Air-Quality Classifier (KNN / RBF-SVM / DNN)',
+		category: 'data',
+		description: 'Scaled Kaggle pollution dataset and compared KNN, RBF-SVM, and deep NN with k-fold evaluation for Good/Moderate/Poor/Hazardous classes.',
+		date: '2025-07-10',
+		image: 'https://images.unsplash.com/photo-1528825871115-3581a5387919?q=80&w=800&auto=format&fit=crop',
+		tags: ['Python', 'ML', 'Cross-Validation'],
+		live: null,
+		code: 'https://github.com/m25ys'
+	},
+	{
+		id: 'data-engineering-pipeline',
+		title: 'Automated Data Engineering Pipeline',
+		category: 'data',
+		description: 'Apps Script + JS pipeline for JSON transformation, large-scale dataset merging, and robust extraction with error handling.',
+		date: '2025-06-01',
+		image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=900&auto=format&fit=crop',
+		tags: ['Apps Script', 'ETL', 'Automation'],
+		live: null,
+		code: 'https://github.com/m25ys'
+	},
+	{
+		id: 'llm-customization',
+		title: 'Customized LLM Solutions',
+		category: 'ai',
+		description: 'Tailored LLMs to solve client-specific challenges with domain adaptation and practical guardrails.',
+		date: '2025-05-05',
+		image: 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?q=80&w=800&auto=format&fit=crop',
+		tags: ['LLM', 'Prompting', 'Fine-tuning'],
 		live: null,
 		code: 'https://github.com/m25ys'
 	},
@@ -24,32 +57,10 @@ const PROJECT_DATA = [
 		title: 'Responsive Portfolio',
 		category: 'web',
 		description: 'Multi-section SPA portfolio with accessibility-first animations.',
-		date: '2025-07-18',
-		image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=800&auto=format&fit=crop',
+		date: '2025-04-15',
+		image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=900&auto=format&fit=crop',
 		tags: ['SPA', 'Accessibility', 'CSS Grid'],
 		live: '#top',
-		code: 'https://github.com/m25ys'
-	},
-	{
-		id: 'data-monitor',
-		title: 'Data Drift Monitor',
-		category: 'data',
-		description: 'Dashboard that tracks model inputs, highlights anomalies, and triggers alerts.',
-		date: '2025-05-10',
-		image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
-		tags: ['Monitoring', 'Alerts', 'Charts'],
-		live: null,
-		code: 'https://github.com/m25ys'
-	},
-	{
-		id: 'ml-lab',
-		title: 'ML Experiment Lab',
-		category: 'ai',
-		description: 'Experiment tracker with run comparison, scoring rules, and quick filters.',
-		date: '2025-03-01',
-		image: 'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?q=80&w=800&auto=format&fit=crop',
-		tags: ['ML Ops', 'Experimentation', 'Automation'],
-		live: null,
 		code: 'https://github.com/m25ys'
 	}
 ];
