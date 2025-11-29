@@ -6,6 +6,54 @@ function onReady(cb) {
 	} else { cb(); }
 }
 
+// Static project catalog used for filtering/sorting
+const PROJECT_DATA = [
+	{
+		id: 'ai-legal',
+		title: 'AI Legal Chatbot',
+		category: 'ai',
+		description: 'LLM-powered assistant with retrieval and guardrails for legal FAQs.',
+		date: '2025-09-01',
+		image: 'https://images.unsplash.com/photo-1526378722484-bd91ca387e72?q=80&w=800&auto=format&fit=crop',
+		tags: ['LLM', 'RAG', 'TypeScript'],
+		live: null,
+		code: 'https://github.com/m25ys'
+	},
+	{
+		id: 'web-portfolio',
+		title: 'Responsive Portfolio',
+		category: 'web',
+		description: 'Multi-section SPA portfolio with accessibility-first animations.',
+		date: '2025-07-18',
+		image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=800&auto=format&fit=crop',
+		tags: ['SPA', 'Accessibility', 'CSS Grid'],
+		live: '#top',
+		code: 'https://github.com/m25ys'
+	},
+	{
+		id: 'data-monitor',
+		title: 'Data Drift Monitor',
+		category: 'data',
+		description: 'Dashboard that tracks model inputs, highlights anomalies, and triggers alerts.',
+		date: '2025-05-10',
+		image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
+		tags: ['Monitoring', 'Alerts', 'Charts'],
+		live: null,
+		code: 'https://github.com/m25ys'
+	},
+	{
+		id: 'ml-lab',
+		title: 'ML Experiment Lab',
+		category: 'ai',
+		description: 'Experiment tracker with run comparison, scoring rules, and quick filters.',
+		date: '2025-03-01',
+		image: 'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?q=80&w=800&auto=format&fit=crop',
+		tags: ['ML Ops', 'Experimentation', 'Automation'],
+		live: null,
+		code: 'https://github.com/m25ys'
+	}
+];
+
 onReady(() => {
 	// Init all features
 	setupYear();
@@ -15,8 +63,12 @@ onReady(() => {
 	setupContactForm();
 	setupSectionNavigation();
 	setupAnimations();
+	setupProjectCatalog();
 	setupAPI();
+	setupGithubFeed();
 	setupAIFeatures();
+	setupVisitorMemory();
+	setupSessionTimer();
 });
 
 // Footer year
@@ -36,6 +88,7 @@ function setupGreeting() {
 
 		let text = 'Welcome';
 		let emoji = '👋';
+		const savedName = localStorage.getItem('visitor-name');
 		
 		if (h >= 5 && h < 12) {
 			text = 'Good morning';
@@ -51,11 +104,13 @@ function setupGreeting() {
 			emoji = '🌌';
 		}
 
-		el.textContent = `${text} ${emoji}`;
+		const suffix = savedName ? `, ${savedName}` : '';
+		el.textContent = `${text}${suffix} ${emoji}`;
 	}
 
 	updateGreeting();
 	setInterval(updateGreeting, 60000); // Update every minute
+	document.addEventListener('visitorNameChanged', updateGreeting);
 }
 
 // Theme toggle with persistence and system preference
@@ -160,7 +215,7 @@ function setupSectionNavigation() {
 function setupAnimations() {
 	if (!('IntersectionObserver' in window)) {
 		document.querySelectorAll(`
-			.project-card, .timeline-item, .about-text, .contact-form,
+			.project-card, .repo-card, .timeline-item, .about-text, .contact-form,
 			.hero-copy, .hero-visual, .about-photo-wrap, .contact-info, .api-data-section
 		`).forEach(el => el.classList.add('visible'));
 		return;
@@ -176,7 +231,7 @@ function setupAnimations() {
 	}, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
 
 	document.querySelectorAll(`
-		.project-card, .timeline-item, .about-text, .contact-form,
+		.project-card, .repo-card, .timeline-item, .about-text, .contact-form,
 		.hero-copy, .hero-visual, .about-photo-wrap, .contact-info, .api-data-section
 	`).forEach((el, i) => {
 		el.classList.add(i % 2 === 0 ? 'slide-in-left' : 'slide-in-right');
@@ -187,6 +242,97 @@ function setupAnimations() {
 		section.classList.add('fade-in');
 		observer.observe(section);
 	});
+}
+
+// Project filtering/sorting with persistence
+function setupProjectCatalog() {
+	const list = document.getElementById('projectList');
+	const empty = document.getElementById('projectEmpty');
+	const filterBtns = document.querySelectorAll('.filter-btn');
+	const sortSelect = document.getElementById('sortSelect');
+	if (!list || !empty || !sortSelect) return;
+
+	const storageKey = 'project-preferences';
+	let prefs = { filter: 'all', sort: 'newest' };
+	try {
+		const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+		prefs = { ...prefs, ...saved };
+	} catch { /* ignore */ }
+
+	function persist() {
+		localStorage.setItem(storageKey, JSON.stringify(prefs));
+	}
+
+	function formatDate(dateStr) {
+		return new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(new Date(dateStr));
+	}
+
+	function render() {
+		const filtered = PROJECT_DATA.filter(p => prefs.filter === 'all' ? true : p.category === prefs.filter);
+		const sorted = [...filtered].sort((a, b) => {
+			if (prefs.sort === 'alpha') return a.title.localeCompare(b.title);
+			const aDate = new Date(a.date).getTime();
+			const bDate = new Date(b.date).getTime();
+			return prefs.sort === 'oldest' ? aDate - bDate : bDate - aDate;
+		});
+
+		if (!sorted.length) {
+			list.innerHTML = '';
+			empty.hidden = false;
+			return;
+		}
+
+		list.innerHTML = sorted.map(p => `
+			<article class="project-card fade-in" data-category="${p.category}">
+				<div class="project-media">
+					<img src="${p.image}" alt="${p.title}" loading="lazy" decoding="async" />
+				</div>
+				<div class="project-body">
+					<div class="project-meta">
+						<span class="chip">${p.category.toUpperCase()}</span>
+						<span class="muted">${formatDate(p.date)}</span>
+					</div>
+					<h3 class="project-title">${p.title}</h3>
+					<p>${p.description}</p>
+					<div class="tag-list">
+						${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+					</div>
+					<div class="project-actions">
+						${p.live ? `<a href="${p.live}" class="btn btn-ghost" target="_blank" rel="noopener">Live</a>` : `<button class="btn btn-ghost" type="button" disabled aria-disabled="true">Live</button>`}
+						${p.code ? `<a href="${p.code}" class="btn btn-ghost" target="_blank" rel="noopener">Code</a>` : `<button class="btn btn-ghost" type="button" disabled aria-disabled="true">Code</button>`}
+					</div>
+				</div>
+			</article>
+		`).join('');
+
+		empty.hidden = true;
+		requestAnimationFrame(() => {
+			list.querySelectorAll('.project-card').forEach((card, i) =>
+				setTimeout(() => card.classList.add('visible'), i * 120)
+			);
+		});
+	}
+
+	filterBtns.forEach(btn => {
+		const value = btn.getAttribute('data-filter');
+		if (value === prefs.filter) btn.classList.add('active');
+		btn.addEventListener('click', () => {
+			filterBtns.forEach(b => b.classList.remove('active'));
+			btn.classList.add('active');
+			prefs.filter = value;
+			persist();
+			render();
+		});
+	});
+
+	if (prefs.sort) sortSelect.value = prefs.sort;
+	sortSelect.addEventListener('change', () => {
+		prefs.sort = sortSelect.value;
+		persist();
+		render();
+	});
+
+	render();
 }
 
 // ✅ Fixed API integration for Daily Inspiration
@@ -243,6 +389,61 @@ function setupAPI() {
 
 	retryBtn?.addEventListener('click', fetchQuotes);
 	fetchQuotes(); // initial load
+}
+
+// Live GitHub feed
+function setupGithubFeed() {
+	const grid = document.getElementById('githubGrid');
+	const loading = document.getElementById('githubLoading');
+	const errorEl = document.getElementById('githubError');
+	const retry = document.getElementById('githubRetry');
+	if (!grid || !loading || !errorEl) return;
+
+	async function fetchRepos() {
+		loading.style.display = 'grid';
+		errorEl.hidden = true;
+		try {
+			const resp = await fetch('https://api.github.com/users/m25ys/repos?sort=updated&per_page=6');
+			if (!resp.ok) throw new Error(`GitHub responded with ${resp.status}`);
+			const data = await resp.json();
+			const repos = data.filter(r => !r.fork).slice(0, 6);
+			if (!repos.length) throw new Error('No repositories found');
+			renderRepos(repos);
+		} catch (err) {
+			console.error('GitHub API error', err);
+			showError();
+		}
+	}
+
+	function renderRepos(repos) {
+		loading.style.display = 'none';
+		grid.querySelectorAll('.repo-card').forEach(el => el.remove());
+		const cards = repos.map(repo => `
+			<article class="repo-card fade-in">
+				<div class="repo-header">
+					<h3><a href="${repo.html_url}" target="_blank" rel="noopener">${repo.name}</a></h3>
+					<span class="repo-updated">Updated ${new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(repo.updated_at))}</span>
+				</div>
+				<p>${repo.description || 'No description provided.'}</p>
+				<div class="repo-meta">
+					<span class="chip">${repo.language || 'n/a'}</span>
+					<span class="muted">⭐ ${repo.stargazers_count}</span>
+				</div>
+			</article>
+		`).join('');
+		grid.insertAdjacentHTML('beforeend', cards);
+		grid.querySelectorAll('.repo-card').forEach((card, i) =>
+			setTimeout(() => card.classList.add('visible'), i * 120)
+		);
+	}
+
+	function showError() {
+		loading.style.display = 'none';
+		errorEl.hidden = false;
+	}
+
+	retry?.addEventListener('click', fetchRepos);
+	fetchRepos();
 }
 
 // AI-inspired features
@@ -329,6 +530,56 @@ function setupAIFeatures() {
 	aiSuggestionBtn?.addEventListener('click', showAISuggestion);
 	setTimeout(showAIQuote, 1000);
 	setInterval(showAIQuote, 30000);
+}
+
+// Remember visitor name and update greeting
+function setupVisitorMemory() {
+	const input = document.getElementById('visitorNameInput');
+	const btn = document.getElementById('saveNameBtn');
+	const status = document.getElementById('visitorNameStatus');
+	const subtitle = document.querySelector('.hero-subtitle');
+	const defaultSubtitle = subtitle?.textContent || '';
+	if (!input || !btn || !status) return;
+
+	const key = 'visitor-name';
+	const saved = localStorage.getItem(key);
+
+	function applyName(value) {
+		if (value) {
+			status.textContent = `Saved! Hi ${value}, great to see you.`;
+			if (subtitle) subtitle.textContent = `Great to see you, ${value}!`;
+			document.dispatchEvent(new CustomEvent('visitorNameChanged'));
+		} else {
+			status.textContent = 'Stored locally for a warmer welcome.';
+			if (subtitle) subtitle.textContent = defaultSubtitle;
+		}
+	}
+
+	if (saved) applyName(saved);
+	if (saved) input.value = saved;
+
+	btn.addEventListener('click', () => {
+		const value = input.value.trim();
+		if (!value) {
+			status.textContent = 'Please add your name to personalize the greeting.';
+			return;
+		}
+		localStorage.setItem(key, value);
+		applyName(value);
+	});
+}
+
+// Simple session timer for visitor engagement
+function setupSessionTimer() {
+	const el = document.getElementById('sessionTimer');
+	if (!el) return;
+	let seconds = 0;
+	setInterval(() => {
+		seconds += 1;
+		const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+		const secs = String(seconds % 60).padStart(2, '0');
+		el.textContent = `Time on site: ${mins}:${secs}`;
+	}, 1000);
 }
 
 // Enhanced contact form

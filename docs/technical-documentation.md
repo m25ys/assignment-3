@@ -22,14 +22,18 @@ This repository contains an advanced, interactive portfolio website for Mohammed
 ### Initialization
 `script.js` registers a DOM ready handler. On load it runs:
 - `setupYear()`: Sets the current year in the footer
-- `setupGreeting()`: **Enhanced** - Sets time-based greeting with emojis and auto-updates every minute
+- `setupGreeting()`: **Enhanced** - Sets time-based greeting with emojis and auto-updates every minute; responds to saved visitor name
 - `setupTheme()`: Resolves theme (light/dark) from localStorage or system preference, updates `html[data-theme]`, and wires a toggle button
 - `setupSmoothScroll()`: **Enhanced** - Section-based navigation with active state management
 - `setupContactForm()`: **Enhanced** - Real-time validation, animated feedback, and improved UX
 - `setupSectionNavigation()`: **New** - Dynamic section switching with smooth transitions
 - `setupAnimations()`: **New** - Viewport-based animations using IntersectionObserver API
-- `setupAPI()`: **New** - External API integration with loading/error states
+- `setupProjectCatalog()`: **New** - Filterable/sortable project list with persistent preferences
+- `setupAPI()`: **New** - External quote API integration with loading/error states
+- `setupGithubFeed()`: **New** - GitHub API integration with retry handling
 - `setupAIFeatures()`: **New** - AI quote generator and suggestion system
+- `setupVisitorMemory()`: **New** - Saves visitor name for personalized greetings
+- `setupSessionTimer()`: **New** - Tracks time spent on the page
 
 ### Dynamic Content Features
 
@@ -48,12 +52,16 @@ This repository contains an advanced, interactive portfolio website for Mohammed
 - **Accessibility**: Maintained keyboard navigation and ARIA support
 - **Scroll-Based Detection**: Automatic section detection based on scroll position
 
+### Project Catalog (Filtering & Sorting)
+- **Data Model**: Static `PROJECT_DATA` array with `category`, `date`, `tags`, and links.
+- **Filters**: Category buttons (`all`, `ai`, `web`, `data`) drive the rendered list.
+- **Sorting**: Dropdown supports `newest`, `oldest`, and `alpha` (A–Z).
+- **Persistence**: Preferences stored in `localStorage` under `project-preferences` and rehydrated on load.
+- **Empty State**: Graceful “No projects” message when filters eliminate results.
+
 ### API Integration
-- **External API**: Fetches inspirational quotes from `api.quotable.io`
-- **Loading States**: Animated spinner with loading messages
-- **Error Handling**: Comprehensive error states with retry functionality
-- **Success States**: Animated quote cards with staggered entrance
-- **Fallback Handling**: Graceful degradation when API is unavailable
+- **GitHub Feed**: Pulls latest repositories from `https://api.github.com/users/m25ys/repos?sort=updated&per_page=6`, filters out forks, and renders cards with stars/language/updated date. Includes retry UI and friendly error copy.
+- **Quotes**: Fetches inspirational quotes from `https://api.quotable.io/quotes?limit=3` with loading, error, and fallback states to avoid blank content.
 
 ### AI Features
 
@@ -80,6 +88,10 @@ This repository contains an advanced, interactive portfolio website for Mohammed
 - **Dynamic Updates**: Real-time theme switching with smooth transitions
 - **Icon Management**: Automatic icon updates (🌙/☀️)
 
+### Visitor Memory & Session Timer
+- **Name Persistence**: Stores `visitor-name` in `localStorage`, updates greeting instantly via a custom `visitorNameChanged` event.
+- **Session Timer**: Lightweight interval updates `#sessionTimer` every second to show time on site.
+
 ### Advanced Contact Form
 - **Real-Time Validation**: Instant feedback with color-coded borders
 - **Animated Feedback**: Success/error messages with fade animations
@@ -104,9 +116,12 @@ This repository contains an advanced, interactive portfolio website for Mohammed
 - **localStorage Keys**:
   - `preferred-theme`: string `"light"` or `"dark"`
   - `contact-messages`: JSON array of message objects `{ name, email, message, date }`
+  - `project-preferences`: `{ filter: 'all'|'ai'|'web'|'data', sort: 'newest'|'oldest'|'alpha' }`
+  - `visitor-name`: stored string for personalized greeting
 
 ## API Integration Details
-- **Endpoint**: `https://api.quotable.io/quotes/random?limit=3`
+- **Quotes**: `https://api.quotable.io/quotes?limit=3`
+- **GitHub**: `https://api.github.com/users/m25ys/repos?sort=updated&per_page=6`
 - **Error Handling**: Network errors, HTTP errors, and empty responses
 - **Retry Mechanism**: User-initiated retry for failed requests
 - **Loading States**: Visual feedback during API calls
@@ -133,7 +148,7 @@ This repository contains an advanced, interactive portfolio website for Mohammed
   - ES6+ features (arrow functions, template literals, destructuring)
 
 ## Known Limitations
-- **API Dependency**: Quote feature requires internet connection
+- **API Dependency**: Quote and GitHub feeds require internet connection (friendly fallbacks provided)
 - **CORS Restrictions**: API calls may not work when opening HTML directly
 - **No Server Storage**: Messages persist only in user's browser
 - **External Images**: Project images are placeholders

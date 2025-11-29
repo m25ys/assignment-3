@@ -8,7 +8,7 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="css/style.css" />
-    <script src="js/script.js"></script>
+    <script src="js/script.js" defer></script>
 </head>
 <body>
 	<header class="site-header" id="top">
@@ -23,6 +23,7 @@
 					<li><a href="#about" class="nav-link" data-section="about">About</a></li>
 					<li><a href="#experience" class="nav-link" data-section="experience">Experience</a></li>
 					<li><a href="#projects" class="nav-link" data-section="projects">Projects</a></li>
+					<li><a href="#github" class="nav-link" data-section="github">GitHub</a></li>
 					<li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
 				</ul>
 			</nav>
@@ -44,6 +45,17 @@
 					<div class="hero-cta">
 						<a href="#projects" class="btn btn-primary">View My Work</a>
 						<button id="aiSuggestionBtn" class="btn btn-ghost">AI Suggestion</button>
+					</div>
+					<div class="visitor-card">
+						<div class="visitor-row">
+							<label class="muted" for="visitorNameInput">Remember your name</label>
+							<div class="visitor-actions">
+								<input id="visitorNameInput" type="text" placeholder="Add your name" aria-label="Visitor name" />
+								<button id="saveNameBtn" class="btn btn-ghost" type="button">Save</button>
+							</div>
+						</div>
+						<p id="visitorNameStatus" class="muted small-text" aria-live="polite">Stored locally for a warmer welcome.</p>
+						<p id="sessionTimer" class="session-timer muted" aria-live="polite">Time on site: 00:00</p>
 					</div>
 				</div>
 				<div class="hero-visual" aria-hidden="true">
@@ -96,35 +108,25 @@
 		<section id="projects" class="section">
 			<div class="container">
 				<h2 class="section-title">Projects</h2>
-				<div class="projects-grid">
-					<article class="project-card">
-						<div class="project-media">
-							<img src="https://images.unsplash.com/photo-1526738549149-8e07eca6c147?q=80&w=1200&auto=format&fit=crop" alt="Project One placeholder" loading="lazy" />
-						</div>
-						<div class="project-body">
-							<h3 class="project-title">Project One</h3>
-							<p>Create a new chatbot that answers law questions</p>
-							<div class="project-actions">
-								<a href="#" class="btn btn-ghost" aria-disabled="true">Live</a>
-								<a href="#" class="btn btn-ghost" aria-disabled="true">Code</a>
-							</div>
-						</div>
-					</article>
-
-					<article class="project-card">
-						<div class="project-media">
-							<img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop" alt="Project Two placeholder" loading="lazy" />
-						</div>
-						<div class="project-body">
-							<h3 class="project-title">Project Two</h3>
-							<p>improve the current model that Ajal company has</p>
-							<div class="project-actions">
-								<a href="#" class="btn btn-ghost" aria-disabled="true">Live</a>
-								<a href="#" class="btn btn-ghost" aria-disabled="true">Code</a>
-							</div>
-						</div>
-					</article>
+				<div class="project-controls" aria-label="Project filters and sorting">
+					<div class="filter-group" role="group" aria-label="Project category filter">
+						<button class="filter-btn active" data-filter="all">All</button>
+						<button class="filter-btn" data-filter="ai">AI</button>
+						<button class="filter-btn" data-filter="web">Web</button>
+						<button class="filter-btn" data-filter="data">Data</button>
+					</div>
+					<label class="sort-control" for="sortSelect">
+						<span class="muted">Sort</span>
+						<select id="sortSelect">
+							<option value="newest">Newest</option>
+							<option value="oldest">Oldest</option>
+							<option value="alpha">A → Z</option>
+						</select>
+					</label>
 				</div>
+
+				<div id="projectList" class="projects-grid" aria-live="polite"></div>
+				<p id="projectEmpty" class="muted project-empty" hidden>No projects match your filters yet.</p>
 				
 				<!-- API Data Section -->
 				<div id="apiData" class="api-data-section">
@@ -136,6 +138,22 @@
 							<button id="retryBtn" class="btn btn-primary">Retry</button>
 						</div>
 						<div id="apiSuccess" class="api-success" style="display: none;"></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="github" class="section">
+			<div class="container">
+				<div class="section-header">
+					<h2 class="section-title">Latest GitHub Work</h2>
+					<p class="muted">Live data from the GitHub API (m25ys)</p>
+				</div>
+				<div id="githubGrid" class="github-grid" aria-live="polite">
+					<div id="githubLoading" class="github-loading">Loading repositories...</div>
+					<div id="githubError" class="github-error" hidden>
+						<p>Unable to load GitHub repositories right now.</p>
+						<button id="githubRetry" class="btn btn-primary" type="button">Retry</button>
 					</div>
 				</div>
 			</div>
